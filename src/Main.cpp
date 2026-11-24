@@ -89,5 +89,6 @@ int main() {
     for (auto stud : allStuds) delete stud;
     for (auto adm : allAdmins) delete adm;
 
+    FileManager::writeLog("Program closed safely");
     return 0;
 }
