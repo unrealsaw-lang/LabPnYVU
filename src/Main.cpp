@@ -7,6 +7,7 @@
 #include "Admin.h"
 #include "Collection.h"
 #include "Menu.h"
+#include "FileManager.h"
 
 void initData(collection<Professor*>& allProfs, collection<Student*>& allStuds, collection<Course*>& allCourses, collection<Admin*>& allAdmins) {
     auto P1 = std::make_unique<Professor>(1, "Andrew", "Foreign");
@@ -70,6 +71,7 @@ void initData(collection<Professor*>& allProfs, collection<Student*>& allStuds, 
 }
 
 int main() {
+    FileManager::writeLog("Program launched");
     collection<Professor*> allProfs;
     collection<Student*> allStuds;
     collection<Course*> allCourses;
@@ -79,7 +81,8 @@ int main() {
         initData(allProfs, allStuds, allCourses, allAdmins);
         mainMenu(allCourses, allStuds, allProfs, allAdmins);
     }
-    catch (const LanguageSchoolException& e) { std::cerr << "Error. Program will be closed safely\n"; }
+    catch (const LanguageSchoolException& E) { std::cerr << "Error. Program will be closed safely\n"; FileManager::writeLog(E.what());
+    }
 
     for (auto crs : allCourses) delete crs;
     for (auto prof : allProfs) delete prof;

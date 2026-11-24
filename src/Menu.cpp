@@ -103,8 +103,8 @@ static Course* findCourse(const collection<Course*>& allCourses) {
                 return allCourses.findBy([max](const Course* crs) { return crs->getMaxCount() == max; }); 
             }
         }
-        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; }
+        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n"; FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; FileManager::writeLog(E.what()); }
     }
 }
 static Student* findStudent(const collection<Student*>& allStuds) {
@@ -134,8 +134,8 @@ static Student* findStudent(const collection<Student*>& allStuds) {
                 return allStuds.findBy([avg](const Student* stud) { return stud->calculateAverageMark() > avg; }); 
             }
         }
-        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; }
+        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n";  FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; FileManager::writeLog(E.what()); }
     }
 }
 static Professor* findProfessor(const collection<Professor*>& allProfs) {
@@ -165,8 +165,8 @@ static Professor* findProfessor(const collection<Professor*>& allProfs) {
                 return allProfs.findBy([avg](const Professor* prof) { return prof->calculateAverageRating() > avg; }); 
             }
         }
-        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; }
+        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n"; FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; FileManager::writeLog(E.what()); }
     }
 }
 static Admin* findAdmin(const collection<Admin*>& allAdmins) {
@@ -192,8 +192,8 @@ static Admin* findAdmin(const collection<Admin*>& allAdmins) {
                 return allAdmins.findBy([n](const Admin* adm) { return adm->getCount() == n; }); 
             }
         }
-        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; }
+        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << ". Try again\n"; FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Search error] " << E.what() << ". Try again\n"; FileManager::writeLog(E.what()); }
     }
 }
 
@@ -240,8 +240,8 @@ void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, c
                     else if (subC == 3) { const auto* A = allAdmins.get(idx); if (A) A->printInfo(); }
                     else if (subC == 4) { const auto* C = allCourses.get(idx); if (C) C->printInfo(); }
                 }
-                catch (const CourseLimitViolationException& E) { std::cout << "\n[Index out of range] " << E.what() << "\n"; }
-                catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; }
+                catch (const CourseLimitViolationException& E) { std::cout << "\n[Index out of range] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+                catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
             }
         }
         else if (c == 3) {
@@ -294,12 +294,12 @@ void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, c
                         addToCollection(std::make_unique<Course>(id, lang, lvl, P, sch, mx), allCourses);
                     }
                 }
-                catch (const UniqueIdDuplicationException& E) { std::cout << "\n[Duplicate ID] " << E.what() << "\n"; }
-                catch (const InvalidDataException& E) { std::cout << "\n[Invalid data] " << E.what() << "\n"; }
-                catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; }
-                catch (const CourseLimitViolationException& E) { std::cout << "\n[Limit exceeded] " << E.what() << "\n"; }
-                catch (const InvalidOperationException& E) { std::cout << "\n[Invalid operation] " << E.what() << "\n"; }
-                catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; }
+                catch (const UniqueIdDuplicationException& E) { std::cout << "\n[Duplicate ID] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+                catch (const InvalidDataException& E) { std::cout << "\n[Invalid data] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+                catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+                catch (const CourseLimitViolationException& E) { std::cout << "\n[Limit exceeded] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+                catch (const InvalidOperationException& E) { std::cout << "\n[Invalid operation] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+                catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
             }
         }
         else if (c == 4) {
@@ -325,8 +325,8 @@ void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, c
                         if (C) removeFromCollection(C, allCourses); 
                     }
                 }
-                catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; }
-                catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; }
+                catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+                catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
             }
         }
         else if (c == 5) {
@@ -384,8 +384,8 @@ void printMenu(const collection<Course*>& allCourses, const collection<Student*>
                 if (A) A->printInfo(); 
             }
         }
-        catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; }
+        catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
     }
 }
 
@@ -432,10 +432,10 @@ void enrollMenu(const collection<Course*>& allCourses, const collection<Student*
                     *A -= C; if (A->getCount() < before) std::cout << "Admin removed!\n"; }
             }
         }
-        catch (const CourseLimitViolationException& E) { std::cout << "\n[Limit exceeded] " << E.what() << "\n"; }
-        catch (const InvalidOperationException& E) { std::cout << "\n[Invalid operation] " << E.what() << "\n"; }
-        catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; }
+        catch (const CourseLimitViolationException& E) { std::cout << "\n[Limit exceeded] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+        catch (const InvalidOperationException& E) { std::cout << "\n[Invalid operation] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+        catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
     }
 }
 
@@ -471,9 +471,9 @@ void evaluationMenu(const collection<Course*>& allCourses, const collection<Stud
             }
             else std::cout << "Invalid choice!\n";
         }
-        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << "\n"; }
-        catch (const InvalidOperationException& E) { std::cout << "\n[Invalid operation] " << E.what() << "\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; }
+        catch (const MissingObjectException& E) { std::cout << "\n[Not found] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+        catch (const InvalidOperationException& E) { std::cout << "\n[Invalid operation] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
     }
 }
 
@@ -508,7 +508,7 @@ void fileMenu(const collection<Course*>& allCourses, const collection<Student*>&
             }
             else std::cout << "Invalid choice!\n";
         }
-        catch (const FileException& E) { std::cout << "\n" << E.what() << "\n"; }
-        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; }
+        catch (const FileException& E) { std::cout << "\n" << E.what() << "\n"; FileManager::writeLog(E.what()); }
+        catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
     }
 }

@@ -16,11 +16,7 @@ void FileManager::writeLog(const std::string& message) {
     logFile << "[" << timeBuffer << "] " << message << "\n";
 }
 
-void FileManager::saveState(const collection<Course*>& allCourses,
-    const collection<Student*>& allStuds,
-    const collection<Professor*>& allProfs,
-    const collection<Admin*>& allAdmins) {
-
+void FileManager::saveState(const collection<Course*>& allCourses, const collection<Student*>& allStuds, const collection<Professor*>& allProfs, const collection<Admin*>& allAdmins) {
     std::ofstream studFile("data/students.txt");
     if (!studFile.is_open()) throw FileException("Cannot open file: data/students.txt");
 
@@ -227,17 +223,14 @@ void FileManager::loadState(collection<Course*>& allCourses, collection<Student*
     }
 }
 
-void FileManager::generateReport(const collection<Course*>& allCourses,
-    const collection<Student*>& allStuds,
-    const collection<Professor*>& allProfs,
-    const collection<Admin*>& allAdmins) {
-
+void FileManager::generateReport(const collection<Course*>& allCourses, const collection<Student*>& allStuds, const collection<Professor*>& allProfs, const collection<Admin*>& allAdmins) {
     std::ofstream reportFile("data/report.txt");
     if (!reportFile.is_open()) throw FileException("Cannot create report.txt");
 
     reportFile << "Language school report:\n";
 
     reportFile << "\nCourse info:\n";
+    reportFile << "Total courses: " << allCourses.getSize() << "\n";
     for (int i = 0; i < allCourses.getSize(); i++) {
         Course* currentCourse = allCourses.get(i);
         reportFile << i + 1 << ") id: " << currentCourse->getId()
@@ -272,6 +265,7 @@ void FileManager::generateReport(const collection<Course*>& allCourses,
     }
 
     reportFile << "\nStudent info:\n";
+    reportFile << "Total students: " << allStuds.getSize() << "\n";
     for (int i = 0; i < allStuds.getSize(); i++) {
         Student* currentStud = allStuds.get(i);
         reportFile << i + 1 << ") id: " << currentStud->getId()
@@ -290,6 +284,7 @@ void FileManager::generateReport(const collection<Course*>& allCourses,
     }
 
     reportFile << "\nProfessor info:\n";
+    reportFile << "Total professors: " << allProfs.getSize() << "\n";
     for (int i = 0; i < allProfs.getSize(); i++) {
         Professor* currentProf = allProfs.get(i);
         reportFile << i + 1 << ") id: " << currentProf->getId()
@@ -310,6 +305,7 @@ void FileManager::generateReport(const collection<Course*>& allCourses,
     }
 
     reportFile << "\nAdmin info:\n";
+    reportFile << "Total admins: " << allAdmins.getSize() << "\n";
     for (int i = 0; i < allAdmins.getSize(); i++) {
         Admin* currentAdmin = allAdmins.get(i);
         reportFile << i + 1 << ") id: " << currentAdmin->getId()
