@@ -256,18 +256,21 @@ void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, c
                         auto name = promptName("Name: ");
                         auto sid = promptName("Student ID: ");
                         addToCollection(std::make_unique<Student>(id, name, sid), allStuds);
+                        FileManager::writeLog("Student (id " + std::to_string(id) + ") added successfully");
                     }
                     else if (subC == 2) {
                         int id = promptUniqueId(allProfs, "Professor id: ");
                         auto name = promptName("Name: ");
                         auto dep = promptName("Department: ");
                         addToCollection(std::make_unique<Professor>(id, name, dep), allProfs);
+                        FileManager::writeLog("Professor (id " + std::to_string(id) + ") added successfully");
                     }
                     else if (subC == 3) {
                         int id = promptUniqueId(allAdmins, "Admin id: ");
                         auto name = promptName("Name: ");
                         auto resp = promptName("Responsibility: ");
                         addToCollection(std::make_unique<Admin>(id, name, resp), allAdmins);
+                        FileManager::writeLog("Admin (id " + std::to_string(id) + ") added successfully");
                     }
                     else if (subC == 4) {
                         int id = promptUniqueId(allCourses, "Course id: ");
@@ -291,7 +294,9 @@ void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, c
                         }
                         auto sch = promptName("Schedule: ");
                         int mx = promptInt("Max capacity: ");
-                        addToCollection(std::make_unique<Course>(id, lang, lvl, P, sch, mx), allCourses);
+                        addToCollection(std::make_unique<Course>(id, lang, lvl, P, sch, mx), allCourses); 
+                        FileManager::writeLog("Course (id " + std::to_string(id) + ") added successfully");
+
                     }
                 }
                 catch (const UniqueIdDuplicationException& E) { std::cout << "\n[Duplicate ID] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
@@ -310,19 +315,36 @@ void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, c
                 try {
                     if (subC == 1) { 
                         Student* S = findStudent(allStuds); 
-                        if (S) removeFromCollection(S, allStuds); 
+                        int id = S->getId();
+                        if (S) {
+                            removeFromCollection(S, allStuds);
+                            FileManager::writeLog("Student (id " + std::to_string(id) + ") removed successfully");
+
+                        }
                     }
                     else if (subC == 2) { 
                         Professor* P = findProfessor(allProfs); 
-                        if (P) removeFromCollection(P, allProfs); 
+                        int id = P->getId();
+                        if (P) {
+                            removeFromCollection(P, allProfs);
+                            FileManager::writeLog("Professor (id " + std::to_string(id) + ") removed successfully");
+                        }
                     }
                     else if (subC == 3) { 
                         Admin* A = findAdmin(allAdmins); 
-                        if (A) removeFromCollection(A, allAdmins); 
+                        int id = A->getId();
+                        if (A) {
+                            removeFromCollection(A, allAdmins);
+                            FileManager::writeLog("Admin (id " + std::to_string(id) + ") removed successfully");
+                        }
                     }
                     else if (subC == 4) { 
                         Course* C = findCourse(allCourses); 
-                        if (C) removeFromCollection(C, allCourses); 
+                        int id = C->getId();
+                        if (C) {
+                            removeFromCollection(C, allCourses);
+                            FileManager::writeLog("Course (id " + std::to_string(id) + ") removed successfully");
+                        }
                     }
                 }
                 catch (const MissingObjectException& E) { std::cout << "\n[Missing object] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
@@ -406,7 +428,9 @@ void enrollMenu(const collection<Course*>& allCourses, const collection<Student*
                 if (c == 1) { 
                     int before = S->getCount(); 
                     *S += C; 
-                    if (S->getCount() > before) std::cout << "Student added!\n"; 
+                    if (S->getCount() > before) std::cout << "Student added!\n";
+                    
+                    FileManager::writeLog("Student (id " + std::to_string(sid) + ") added to course id " + std::to_string(cid));
                 }
                 else *C -= S;
             }
@@ -417,6 +441,8 @@ void enrollMenu(const collection<Course*>& allCourses, const collection<Student*
                     int before = P->getCount(); 
                     *P += C; 
                     if (P->getCount() > before) std::cout << "Professor added!\n"; 
+
+                    FileManager::writeLog("Professor (id " + std::to_string(pid) + ") added to course id " + std::to_string(cid));
                 }
                 else *C -= P;
             }
@@ -426,6 +452,8 @@ void enrollMenu(const collection<Course*>& allCourses, const collection<Student*
                 if (c == 3) { 
                     int before = A->getCount(); *A += C; 
                     if (A->getCount() > before) std::cout << "Admin added!\n"; 
+
+                    FileManager::writeLog("Admin (id " + std::to_string(aid) + ") added successfully");
                 }
                 else { 
                     int before = A->getCount(); 
@@ -458,6 +486,8 @@ void evaluationMenu(const collection<Course*>& allCourses, const collection<Stud
 
                 std::cout << "\nSuccess! Mark " << mark << " added to " << S->getName() << ".\n";
                 std::cout << "Current average mark: " << S->calculateAverageMark() << "\n";
+
+                FileManager::writeLog("To student (id " + std::to_string(sid) + ") successfully added mark(s)");
             }
             else if (c == 2) {
                 int pid = promptInt("Enter professor id: ");
@@ -468,6 +498,8 @@ void evaluationMenu(const collection<Course*>& allCourses, const collection<Stud
 
                 std::cout << "\nSuccess! Rating " << rating << " added to Professor " << P->getName() << ".\n";
                 std::cout << "Current average rating: " << P->calculateAverageRating() << "\n";
+
+                FileManager::writeLog("To professor (id " + std::to_string(pid) + ") successfully added feedback(s)");
             }
             else std::cout << "Invalid choice!\n";
         }
