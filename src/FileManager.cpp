@@ -7,6 +7,14 @@
 #include "MissingObjectException.h"
 #include <stdexcept>
 
+static const char* dataDirictory = "data/";
+static const char* journalFile = "data/journal.txt";
+static const char* reportFile = "data/report.txt";
+static const char* coursesFile= "data/courses.txt";
+static const char* studentsFile = "data/students.txt";
+static const char* adminsFile = "data/admins.txt";
+static const char* professorsFile = "data/professors.txt";
+
 static int parseFile(const std::string& str, const std::string& fileName) {
     try {
         size_t pos = 0;
@@ -45,8 +53,8 @@ static Professor* findProfessorById(const std::vector<Professor*>& allProfs, int
 }
 
 static std::vector<Student*> loadStudentsData() {
-    std::ifstream file("data/students.txt");
-    if (!file.is_open()) throw FileException("Cannot open file: data/students.txt");
+    std::ifstream file(studentsFile);
+    if (!file.is_open()) throw FileException("Cannot open students file");
 
     std::vector<Student*> result;
     std::string line;
@@ -61,7 +69,7 @@ static std::vector<Student*> loadStudentsData() {
         }
         std::getline(ss, marks);
 
-        int id = parseFile(idStr, "students.txt");
+        int id = parseFile(idStr, "students file");
         validateData(id, idStr, name, num, "student");
 
         Student* S = new Student(id, name, num);
@@ -70,7 +78,7 @@ static std::vector<Student*> loadStudentsData() {
             std::string M;
             while (std::getline(ms, M, ',')) {
                 if (M.empty()) throw InvalidFileDataException("Empty mark in student id " + idStr);
-                S->addMark(parseFile(M, "students.txt"));
+                S->addMark(parseFile(M, "students file"));
             }
         }
         result.push_back(S);
@@ -78,8 +86,8 @@ static std::vector<Student*> loadStudentsData() {
     return result;
 }
 static std::vector<Professor*> loadProfessorsData() {
-    std::ifstream file("data/professors.txt");
-    if (!file.is_open()) throw FileException("Cannot open file: data/professors.txt");
+    std::ifstream file(professorsFile);
+    if (!file.is_open()) throw FileException("Cannot open professors file");
 
     std::vector<Professor*> result;
     std::string line;
@@ -94,7 +102,7 @@ static std::vector<Professor*> loadProfessorsData() {
         }
         std::getline(ss, feedbacks);
 
-        int id = parseFile(idStr, "professors.txt");
+        int id = parseFile(idStr, "professors file");
         validateData(id, idStr, name, dep, "professor");
 
         Professor* P = new Professor(id, name, dep);
@@ -103,7 +111,7 @@ static std::vector<Professor*> loadProfessorsData() {
             std::string F;
             while (std::getline(fs, F, ',')) {
                 if (F.empty()) throw InvalidFileDataException("Empty feedback in professor id " + idStr);
-                P->rate(parseFile(F, "professors.txt"));
+                P->rate(parseFile(F, "professors file"));
             }
         }
         result.push_back(P);
@@ -111,8 +119,8 @@ static std::vector<Professor*> loadProfessorsData() {
     return result;
 }
 static std::vector<Admin*> loadAdminsData() {
-    std::ifstream file("data/admins.txt");
-    if (!file.is_open()) throw FileException("Cannot open file: data/admins.txt");
+    std::ifstream file(adminsFile);
+    if (!file.is_open()) throw FileException("Cannot open admins file");
 
     std::vector<Admin*> result;
     std::string line;
@@ -126,7 +134,7 @@ static std::vector<Admin*> loadAdminsData() {
             throw InvalidFileDataException("Bad admin line: " + line);
         }
 
-        int id = parseFile(idStr, "admins.txt");
+        int id = parseFile(idStr, "admins file");
         validateData(id, idStr, name, resp, "admin");
 
         result.push_back(new Admin(id, name, resp));
@@ -159,15 +167,15 @@ static void attachStudentsToCourse(Course* C, const std::string& studSeg, const 
     std::string sId;
     while (std::getline(sts, sId, ',')) {
         if (sId.empty()) throw InvalidFileDataException("Empty student id in course");
-        int targetId = parseFile(sId, "students.txt");
+        int targetId = parseFile(sId, "students file");
         Student* found = findStudentById(allStuds, targetId);
         *C += found;
     }
 }
 
 static std::vector<Course*> loadCoursesData(const std::vector<Professor*>& allProfs, const std::vector<Student*>& allStuds) {
-    std::ifstream file("data/courses.txt");
-    if (!file.is_open()) throw FileException("Cannot open file: data/courses.txt");
+    std::ifstream file(coursesFile);
+    if (!file.is_open()) throw FileException("Cannot open courses file");
 
     std::vector<Course*> result;
     std::string line;
@@ -181,8 +189,8 @@ static std::vector<Course*> loadCoursesData(const std::vector<Professor*>& allPr
             throw InvalidFileDataException("Bad course line: " + line);
         }
 
-        int courseId = parseFile(idStr, "courses.txt");
-        int maxCount = parseFile(maxStr, "courses.txt");
+        int courseId = parseFile(idStr, "courses file");
+        int maxCount = parseFile(maxStr, "courses file");
         if (courseId <= 0) throw InvalidDataException("Bad course id: " + idStr);
         if (maxCount <= 0) throw InvalidDataException("Bad course capacity: " + maxStr);
         if (lang.empty() || lvl.empty() || sched.empty()) {
@@ -201,34 +209,34 @@ static std::vector<Course*> loadCoursesData(const std::vector<Professor*>& allPr
         else {
             firstProfStr = profIdsPart.substr(0, commaPos);
         }
-        int mainProfId = parseFile(firstProfStr, "courses.txt");
+        int mainProfId = parseFile(firstProfStr, "courses file");
         Professor* mainProf = findProfessorById(allProfs, mainProfId);
 
         Course* C = new Course(courseId, lang, lvl, mainProf, sched, maxCount);
         result.push_back(C);
-        attachProfessorsToCourse(C, profSeg, allProfs, "courses.txt");
+        attachProfessorsToCourse(C, profSeg, allProfs, "courses file");
         attachStudentsToCourse(C, studSeg, allStuds);
     }
     return result;
 }
 
 void FileManager::writeLog(const std::string& message) {
-    std::ofstream logFile("data/journal.log", std::ios::app);
-    if (!logFile.is_open()) throw FileException("Cannot open journal.log");
+    std::ofstream logFile(journalFile, std::ios::app);
+    if (!logFile.is_open()) throw FileException("Cannot open journal file");
 
     time_t seconds = time(nullptr);
     tm timeInfo{};
     localtime_s(&timeInfo, &seconds);
 
-    char timeBuffer[32];
+    char timeBuffer[20];
     strftime(timeBuffer, sizeof(timeBuffer), "%Y-%m-%d %H:%M:%S", &timeInfo);
 
     logFile << "[" << timeBuffer << "] " << message << "\n";
 }
 
 void FileManager::saveState(const collection<Course*>& allCourses, const collection<Student*>& allStuds, const collection<Professor*>& allProfs, const collection<Admin*>& allAdmins) {
-    std::ofstream studFile("data/students.txt");
-    if (!studFile.is_open()) throw FileException("Cannot open file: data/students.txt");
+    std::ofstream studFile(studentsFile);
+    if (!studFile.is_open()) throw FileException("Cannot open students file");
 
     for (int i = 0; i < allStuds.getSize(); i++) {
         Student* S = allStuds.get(i);
@@ -241,8 +249,8 @@ void FileManager::saveState(const collection<Course*>& allCourses, const collect
         studFile << "\n";
     }
 
-    std::ofstream profFile("data/professors.txt");
-    if (!profFile.is_open()) throw FileException("Cannot open file: data/professors.txt");
+    std::ofstream profFile(professorsFile);
+    if (!profFile.is_open()) throw FileException("Cannot open professors file");
 
     for (int i = 0; i < allProfs.getSize(); i++) {
         Professor* P = allProfs.get(i);
@@ -255,16 +263,16 @@ void FileManager::saveState(const collection<Course*>& allCourses, const collect
         profFile << "\n";
     }
 
-    std::ofstream admFile("data/admins.txt");
-    if (!admFile.is_open()) throw FileException("Cannot open file: data/admins.txt");
+    std::ofstream admFile(adminsFile);
+    if (!admFile.is_open()) throw FileException("Cannot open admins file");
 
     for (int i = 0; i < allAdmins.getSize(); i++) {
         Admin* A = allAdmins.get(i);
         admFile << A->getId() << "|" << A->getName() << "|" << A->getResponsibility() << "\n";
     }
 
-    std::ofstream courseFile("data/courses.txt");
-    if (!courseFile.is_open()) throw FileException("Cannot open file: data/courses.txt");
+    std::ofstream courseFile(coursesFile);
+    if (!courseFile.is_open()) throw FileException("Cannot open courses file");
 
     for (int i = 0; i < allCourses.getSize(); i++) {
         Course* C = allCourses.get(i);
@@ -291,10 +299,6 @@ void FileManager::saveState(const collection<Course*>& allCourses, const collect
 }
 
 void FileManager::loadState(collection<Course*>& allCourses, collection<Student*>& allStuds, collection<Professor*>& allProfs, collection<Admin*>& allAdmins) {
-    std::ifstream checkFile("data/students.txt");
-    if (!checkFile.is_open()) throw FileException("Empty load");
-    checkFile.close();
-
     std::vector<Student*> tempStuds;
     std::vector<Professor*> tempProfs;
     std::vector<Admin*> tempAdmins;
@@ -340,8 +344,8 @@ void FileManager::loadState(collection<Course*>& allCourses, collection<Student*
 }
 
 void FileManager::generateReport(const collection<Course*>& allCourses, const collection<Student*>& allStuds, const collection<Professor*>& allProfs, const collection<Admin*>& allAdmins) {
-    std::ofstream reportFile("data/report.txt");
-    if (!reportFile.is_open()) throw FileException("Cannot create report.txt");
+    std::ofstream reportFile(reportFile);
+    if (!reportFile.is_open()) throw FileException("Cannot create report file");
 
     reportFile << "                                                                    Language school report\n";
 
