@@ -1,13 +1,223 @@
 #include "FileManager.h"
 #include "EmptyFileException.h"
 #include "InvalidFileDataException.h"
+#include "InvalidDataException.h"
+#include "InvalidOperationException.h"
+#include "CourseLimitViolationException.h"
+#include "MissingObjectException.h"
+#include <stdexcept>
+
+static int parseFile(const std::string& str, const std::string& fileName) {
+    try {
+        size_t pos = 0;
+        int val = std::stoi(str, &pos);
+        if (str.empty() || pos != str.size()) throw InvalidFileDataException("Bad number: " + str + " (" + fileName + ")");
+        return val;
+    }
+    catch (const InvalidFileDataException&) {
+        throw;
+    }
+    catch (...) {
+        throw InvalidFileDataException("Bad number: " + str + " (" + fileName + ")");
+    }
+}
+
+static void validateData(int id, const std::string& idStr, const std::string& field1, const std::string& field2, const std::string& name) {
+    if (id <= 0) {
+        throw InvalidDataException("Bad " + name + " id: " + idStr);
+    }
+    if (field1.empty() || field2.empty()) {
+        throw InvalidFileDataException("Empty fields for " + name + " with id " + idStr);
+    }
+}
+
+static Student* findStudentById(const std::vector<Student*>& allStuds, int id) {
+    for (Student* S : allStuds) {
+        if (S && S->getId() == id) return S;
+    }
+    throw MissingObjectException("Student with id " + std::to_string(id) + " not found");
+}
+static Professor* findProfessorById(const std::vector<Professor*>& allProfs, int id) {
+    for (Professor* P : allProfs) {
+        if (P && P->getId() == id) return P;
+    }
+    throw MissingObjectException("Professor with id " + std::to_string(id) + " not found");
+}
+
+static std::vector<Student*> loadStudentsData() {
+    std::ifstream file("data/students.txt");
+    if (!file.is_open()) throw FileException("Cannot open file: data/students.txt");
+
+    std::vector<Student*> result;
+    std::string line;
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+
+        std::stringstream ss(line);
+        std::string idStr, name, num, marks;
+        if (!std::getline(ss, idStr, '|') || !std::getline(ss, name, '|') || !std::getline(ss, num, '|')) {
+            throw InvalidFileDataException("Bad student line: " + line);
+        }
+        std::getline(ss, marks);
+
+        int id = parseFile(idStr, "students.txt");
+        validateData(id, idStr, name, num, "student");
+
+        Student* S = new Student(id, name, num);
+        if (!marks.empty()) {
+            std::stringstream ms(marks);
+            std::string M;
+            while (std::getline(ms, M, ',')) {
+                if (M.empty()) throw InvalidFileDataException("Empty mark in student id " + idStr);
+                S->addMark(parseFile(M, "students.txt"));
+            }
+        }
+        result.push_back(S);
+    }
+    return result;
+}
+static std::vector<Professor*> loadProfessorsData() {
+    std::ifstream file("data/professors.txt");
+    if (!file.is_open()) throw FileException("Cannot open file: data/professors.txt");
+
+    std::vector<Professor*> result;
+    std::string line;
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+
+        std::stringstream ss(line);
+        std::string idStr, name, dep, feedbacks;
+        if (!std::getline(ss, idStr, '|') || !std::getline(ss, name, '|') || !std::getline(ss, dep, '|')) {
+            throw InvalidFileDataException("Bad professor line: " + line);
+        }
+        std::getline(ss, feedbacks);
+
+        int id = parseFile(idStr, "professors.txt");
+        validateData(id, idStr, name, dep, "professor");
+
+        Professor* P = new Professor(id, name, dep);
+        if (!feedbacks.empty()) {
+            std::stringstream fs(feedbacks);
+            std::string F;
+            while (std::getline(fs, F, ',')) {
+                if (F.empty()) throw InvalidFileDataException("Empty feedback in professor id " + idStr);
+                P->rate(parseFile(F, "professors.txt"));
+            }
+        }
+        result.push_back(P);
+    }
+    return result;
+}
+static std::vector<Admin*> loadAdminsData() {
+    std::ifstream file("data/admins.txt");
+    if (!file.is_open()) throw FileException("Cannot open file: data/admins.txt");
+
+    std::vector<Admin*> result;
+    std::string line;
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+
+        std::stringstream ss(line);
+        std::string idStr, name, resp;
+        if (!std::getline(ss, idStr, '|') || !std::getline(ss, name, '|') || !std::getline(ss, resp)) {
+            throw InvalidFileDataException("Bad admin line: " + line);
+        }
+
+        int id = parseFile(idStr, "admins.txt");
+        validateData(id, idStr, name, resp, "admin");
+
+        result.push_back(new Admin(id, name, resp));
+    }
+    return result;
+}
+
+static void attachProfessorsToCourse(Course* C, const std::string& profSeg, const std::vector<Professor*>& allProfs, const std::string& fileName) {
+    if (profSeg.rfind("professors:", 0) != 0) throw InvalidFileDataException("Expected 'professors:' in " + fileName);
+
+    std::string idsPart = profSeg.substr(11);
+    if (idsPart.empty()) throw InvalidFileDataException("Course has no professors in " + fileName);
+
+    std::stringstream pts(idsPart);
+    std::string pId;
+    while (std::getline(pts, pId, ',')) {
+        if (pId.empty()) throw InvalidFileDataException("Empty professor id in " + fileName);
+        int targetId = parseFile(pId, fileName);
+        Professor* found = findProfessorById(allProfs, targetId);
+        if (C->getProfessors().find(found) == -1) { *C += found; }
+    }
+}
+static void attachStudentsToCourse(Course* C, const std::string& studSeg, const std::vector<Student*>& allStuds) {
+    if (studSeg.rfind("students:", 0) != 0) throw InvalidFileDataException("Expected 'students:' in course line");
+
+    std::string idsPart = studSeg.substr(9);
+    if (idsPart.empty()) return;
+
+    std::stringstream sts(idsPart);
+    std::string sId;
+    while (std::getline(sts, sId, ',')) {
+        if (sId.empty()) throw InvalidFileDataException("Empty student id in course");
+        int targetId = parseFile(sId, "students.txt");
+        Student* found = findStudentById(allStuds, targetId);
+        *C += found;
+    }
+}
+
+static std::vector<Course*> loadCoursesData(const std::vector<Professor*>& allProfs, const std::vector<Student*>& allStuds) {
+    std::ifstream file("data/courses.txt");
+    if (!file.is_open()) throw FileException("Cannot open file: data/courses.txt");
+
+    std::vector<Course*> result;
+    std::string line;
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+
+        std::stringstream ss(line);
+        std::string idStr, lang, lvl, sched, maxStr, profSeg, studSeg;
+        if (!std::getline(ss, idStr, '|') || !std::getline(ss, lang, '|') || !std::getline(ss, lvl, '|') || !std::getline(ss, sched, '|') || !std::getline(ss, maxStr, '|') ||  !std::getline(ss, profSeg, '|') || !std::getline(ss, studSeg)) {
+            throw InvalidFileDataException("Bad course line: " + line);
+        }
+
+        int courseId = parseFile(idStr, "courses.txt");
+        int maxCount = parseFile(maxStr, "courses.txt");
+        if (courseId <= 0) throw InvalidDataException("Bad course id: " + idStr);
+        if (maxCount <= 0) throw InvalidDataException("Bad course capacity: " + maxStr);
+        if (lang.empty() || lvl.empty() || sched.empty()) {
+            throw InvalidFileDataException("Empty fields in course line: " + line);
+        }
+        if (profSeg.rfind("professors:", 0) != 0) {
+            throw InvalidFileDataException("Expected 'professors:' in course line");
+        }
+
+        std::string profIdsPart = profSeg.substr(11);
+        size_t commaPos = profIdsPart.find(',');
+        std::string firstProfStr;
+        if (commaPos == std::string::npos) {
+            firstProfStr = profIdsPart;
+        }
+        else {
+            firstProfStr = profIdsPart.substr(0, commaPos);
+        }
+        int mainProfId = parseFile(firstProfStr, "courses.txt");
+        Professor* mainProf = findProfessorById(allProfs, mainProfId);
+
+        Course* C = new Course(courseId, lang, lvl, mainProf, sched, maxCount);
+        result.push_back(C);
+        attachProfessorsToCourse(C, profSeg, allProfs, "courses.txt");
+        attachStudentsToCourse(C, studSeg, allStuds);
+    }
+    return result;
+}
 
 void FileManager::writeLog(const std::string& message) {
     std::ofstream logFile("data/journal.log", std::ios::app);
     if (!logFile.is_open()) throw FileException("Cannot open journal.log");
 
-    time_t seconds = time(NULL);
-    tm timeInfo;
+    time_t seconds = time(nullptr);
+    tm timeInfo{};
     localtime_s(&timeInfo, &seconds);
 
     char timeBuffer[32];
@@ -21,73 +231,61 @@ void FileManager::saveState(const collection<Course*>& allCourses, const collect
     if (!studFile.is_open()) throw FileException("Cannot open file: data/students.txt");
 
     for (int i = 0; i < allStuds.getSize(); i++) {
-        Student* currentStud = allStuds.get(i);
-        studFile << currentStud->getId() << "|" << currentStud->getName() << "|" << currentStud->getStudentId() << "|";
-        const auto& studentMarks = currentStud->getMarks();
-        for (size_t j = 0; j < studentMarks.size(); j++) {
-            studFile << studentMarks[j];
-            if (j + 1 < studentMarks.size()) {
-                studFile << ",";
-            }
+        Student* S = allStuds.get(i);
+        studFile << S->getId() << "|" << S->getName() << "|" << S->getStudentId() << "|";
+        const auto& marks = S->getMarks();
+        for (size_t j = 0; j < marks.size(); j++) {
+            studFile << marks[j];
+            if (j + 1 < marks.size()) studFile << ",";
         }
         studFile << "\n";
     }
-    studFile.close();
 
     std::ofstream profFile("data/professors.txt");
     if (!profFile.is_open()) throw FileException("Cannot open file: data/professors.txt");
 
     for (int i = 0; i < allProfs.getSize(); i++) {
-        Professor* currentProf = allProfs.get(i);
-        profFile << currentProf->getId() << "|" << currentProf->getName() << "|" << currentProf->getDepartment() << "|";
-        const auto& profFeedbacks = currentProf->getFeedbacks();
-        for (size_t j = 0; j < profFeedbacks.size(); j++) {
-            profFile << profFeedbacks[j];
-            if (j + 1 < profFeedbacks.size()) {
-                profFile << ",";
-            }
+        Professor* P = allProfs.get(i);
+        profFile << P->getId() << "|" << P->getName() << "|" << P->getDepartment() << "|";
+        const auto& feedbacks = P->getFeedbacks();
+        for (size_t j = 0; j < feedbacks.size(); j++) {
+            profFile << feedbacks[j];
+            if (j + 1 < feedbacks.size()) profFile << ",";
         }
         profFile << "\n";
     }
-    profFile.close();
 
     std::ofstream admFile("data/admins.txt");
     if (!admFile.is_open()) throw FileException("Cannot open file: data/admins.txt");
 
     for (int i = 0; i < allAdmins.getSize(); i++) {
-        Admin* currentAdmin = allAdmins.get(i);
-        admFile << currentAdmin->getId() << "|" << currentAdmin->getName() << "|" << currentAdmin->getResponsibility() << "\n";
+        Admin* A = allAdmins.get(i);
+        admFile << A->getId() << "|" << A->getName() << "|" << A->getResponsibility() << "\n";
     }
-    admFile.close();
 
     std::ofstream courseFile("data/courses.txt");
     if (!courseFile.is_open()) throw FileException("Cannot open file: data/courses.txt");
 
     for (int i = 0; i < allCourses.getSize(); i++) {
-        Course* currentCourse = allCourses.get(i);
-        courseFile << currentCourse->getId() << "|" << currentCourse->getLanguage() << "|"
-            << currentCourse->getLevel() << "|" << currentCourse->getSchedule() << "|"
-            << currentCourse->getMaxCount() << "|professors:";
+        Course* C = allCourses.get(i);
+        courseFile << C->getId() << "|" << C->getLanguage() << "|"
+            << C->getLevel() << "|" << C->getSchedule() << "|"
+            << C->getMaxCount() << "|professors:";
 
-        const auto& courseProfs = currentCourse->getProfessors();
-        for (int j = 0; j < courseProfs.getSize(); j++) {
-            courseFile << courseProfs.get(j)->getId();
-            if (j + 1 < courseProfs.getSize()) {
-                courseFile << ",";
-            }
+        const auto& profs = C->getProfessors();
+        for (int j = 0; j < profs.getSize(); j++) {
+            courseFile << profs.get(j)->getId();
+            if (j + 1 < profs.getSize()) courseFile << ",";
         }
 
         courseFile << "|students:";
-        const auto& courseStuds = currentCourse->getStudents();
-        for (int j = 0; j < courseStuds.getSize(); j++) {
-            courseFile << courseStuds.get(j)->getId();
-            if (j + 1 < courseStuds.getSize()) {
-                courseFile << ",";
-            }
+        const auto& studs = C->getStudents();
+        for (int j = 0; j < studs.getSize(); j++) {
+            courseFile << studs.get(j)->getId();
+            if (j + 1 < studs.getSize()) courseFile << ",";
         }
         courseFile << "\n";
     }
-    courseFile.close();
 
     writeLog("State saved");
 }
@@ -103,123 +301,41 @@ void FileManager::loadState(collection<Course*>& allCourses, collection<Student*
     std::vector<Course*> tempCourses;
 
     try {
-        std::string line;
+        tempStuds = loadStudentsData();
+        tempProfs = loadProfessorsData();
+        tempAdmins = loadAdminsData();
+        tempCourses = loadCoursesData(tempProfs, tempStuds);
 
-        std::ifstream studFile("data/students.txt");
-        while (std::getline(studFile, line)) {
-            if (line.empty() || line.rfind("#", 0) == 0) continue;
-            std::stringstream ss(line);
-            std::string idStr, name, num, marks;
-            std::getline(ss, idStr, '|');
-            std::getline(ss, name, '|');
-            std::getline(ss, num, '|');
-            std::getline(ss, marks);
+        for (auto* C : allCourses) delete C;
+        for (auto* P : allProfs) delete P;
+        for (auto* S : allStuds) delete S;
+        for (auto* A : allAdmins) delete A;
 
-            Student* S = new Student(std::stoi(idStr), name, num);
-            if (!marks.empty()) {
-                std::stringstream ms(marks);
-                std::string m;
-                while (std::getline(ms, m, ',')) {
-                    if (!m.empty()) S->addMark(std::stoi(m));
-                }
-            }
-            tempStuds.push_back(S);
-        }
-        studFile.close();
+        allCourses.clear();
+        allStuds.clear();
+        allProfs.clear();
+        allAdmins.clear();
 
-        std::ifstream profFile("data/professors.txt");
-        while (std::getline(profFile, line)) {
-            if (line.empty() || line.rfind("#", 0) == 0) continue;
-            std::stringstream ss(line);
-            std::string idStr, name, dep, feedbacks;
-            std::getline(ss, idStr, '|');
-            std::getline(ss, name, '|');
-            std::getline(ss, dep, '|');
-            std::getline(ss, feedbacks);
-
-            Professor* P = new Professor(std::stoi(idStr), name, dep);
-            if (!feedbacks.empty()) {
-                std::stringstream fs(feedbacks);
-                std::string f;
-                while (std::getline(fs, f, ',')) {
-                    if (!f.empty()) P->rate(std::stoi(f));
-                }
-            }
-            tempProfs.push_back(P);
-        }
-        profFile.close();
-
-        std::ifstream admFile("data/admins.txt");
-        while (std::getline(admFile, line)) {
-            if (line.empty() || line.rfind("#", 0) == 0) continue;
-            std::stringstream ss(line);
-            std::string idStr, name, resp;
-            std::getline(ss, idStr, '|');
-            std::getline(ss, name, '|');
-            std::getline(ss, resp);
-            tempAdmins.push_back(new Admin(std::stoi(idStr), name, resp));
-        }
-        admFile.close();
-
-        std::ifstream courseFile("data/courses.txt");
-        while (std::getline(courseFile, line)) {
-            if (line.empty() || line.rfind("#", 0) == 0) continue;
-            std::stringstream ss(line);
-            std::string idStr, lang, lvl, sched, maxStr, profSeg, studSeg;
-            std::getline(ss, idStr, '|');
-            std::getline(ss, lang, '|');
-            std::getline(ss, lvl, '|');
-            std::getline(ss, sched, '|');
-            std::getline(ss, maxStr, '|');
-            std::getline(ss, profSeg, '|');
-            std::getline(ss, studSeg);
-
-            int profId = std::stoi(profSeg.substr(11));
-            Professor* mainProf = nullptr;
-            for (auto P : tempProfs) {
-                if (P->getId() == profId) { mainProf = P; break; }
-            }
-            if (!mainProf) continue;
-
-            Course* C = new Course(std::stoi(idStr), lang, lvl, mainProf, sched, std::stoi(maxStr));
-
-            std::string studIds = studSeg.substr(9);
-            if (!studIds.empty()) {
-                std::stringstream sts(studIds);
-                std::string sId;
-                while (std::getline(sts, sId, ',')) {
-                    if (!sId.empty()) {
-                        int targetId = std::stoi(sId);
-                        for (auto st : tempStuds) {
-                            if (st->getId() == targetId) { *C += st; break; }
-                        }
-                    }
-                }
-            }
-            tempCourses.push_back(C);
-        }
-        courseFile.close();
-
-        for (auto temp : allCourses) delete temp;
-        for (auto temp : allProfs) delete temp;
-        for (auto temp : allStuds) delete temp;
-        for (auto temp : allAdmins) delete temp;
-
-        allCourses.clear(); allStuds.clear(); allProfs.clear(); allAdmins.clear();
-
-        for (auto temp : tempStuds) allStuds.add(temp);
-        for (auto temp : tempProfs) allProfs.add(temp);
-        for (auto temp : tempAdmins) allAdmins.add(temp);
-        for (auto temp : tempCourses) allCourses.add(temp);
+        for (auto* S : tempStuds) allStuds.add(S);
+        for (auto* P : tempProfs) allProfs.add(P);
+        for (auto* A : tempAdmins) allAdmins.add(A);
+        for (auto* C : tempCourses) allCourses.add(C);
 
         writeLog("State loaded");
     }
+    catch (const LanguageSchoolException&) {
+        for (auto* C : tempCourses) delete C;
+        for (auto* A : tempAdmins) delete A;
+        for (auto* P : tempProfs) delete P;
+        for (auto* S : tempStuds) delete S;
+        throw;
+    }
     catch (...) {
-        for (auto temp : tempStuds) delete temp;
-        for (auto temp : tempProfs) delete temp;
-        for (auto temp : tempAdmins) delete temp;
-        for (auto temp : tempCourses) delete temp;
-        throw FileException("Invalid format or corrupted data");
+        for (auto* C : allCourses) delete C;
+        for (auto* A : allAdmins) delete A;
+        for (auto* P : allProfs) delete P;
+        for (auto* S : allStuds) delete S;
+        throw FileException("Wrong format or broken data");
     }
 }
 
@@ -227,17 +343,18 @@ void FileManager::generateReport(const collection<Course*>& allCourses, const co
     std::ofstream reportFile("data/report.txt");
     if (!reportFile.is_open()) throw FileException("Cannot create report.txt");
 
-    reportFile << "Language school report:\n";
+    reportFile << "                                                                    Language school report\n";
 
     reportFile << "\nCourse info:\n";
     reportFile << "Total courses: " << allCourses.getSize() << "\n";
+
     for (int i = 0; i < allCourses.getSize(); i++) {
         Course* currentCourse = allCourses.get(i);
         reportFile << i + 1 << ") id: " << currentCourse->getId()
             << ", language: " << currentCourse->getLanguage()
             << ", level: " << currentCourse->getLevel()
             << ", capacity: " << currentCourse->getStudentCount() << "/" << currentCourse->getMaxCount()
-            << ", schedule: " << currentCourse->getSchedule() << "\nprofessors: ";
+            << ", schedule: " << currentCourse->getSchedule() << "\n   professor(s): ";
 
         const auto& courseProfs = currentCourse->getProfessors();
         if (courseProfs.getSize() == 0) reportFile << "none";
@@ -250,7 +367,7 @@ void FileManager::generateReport(const collection<Course*>& allCourses, const co
             }
         }
 
-        reportFile << "\nstudents: ";
+        reportFile << "\n   student(s): ";
         const auto& courseStuds = currentCourse->getStudents();
         if (courseStuds.getSize() == 0) reportFile << "none";
         else {
@@ -266,11 +383,12 @@ void FileManager::generateReport(const collection<Course*>& allCourses, const co
 
     reportFile << "\nStudent info:\n";
     reportFile << "Total students: " << allStuds.getSize() << "\n";
+
     for (int i = 0; i < allStuds.getSize(); i++) {
         Student* currentStud = allStuds.get(i);
         reportFile << i + 1 << ") id: " << currentStud->getId()
             << ", name: " << currentStud->getName()
-            << ", student number: " << currentStud->getStudentId() << "\n   marks: ";
+            << ", student number: " << currentStud->getStudentId() << "\n   mark(s): ";
 
         const auto& studentMarks = currentStud->getMarks();
         if (studentMarks.empty()) reportFile << "no marks";
@@ -285,11 +403,12 @@ void FileManager::generateReport(const collection<Course*>& allCourses, const co
 
     reportFile << "\nProfessor info:\n";
     reportFile << "Total professors: " << allProfs.getSize() << "\n";
+
     for (int i = 0; i < allProfs.getSize(); i++) {
         Professor* currentProf = allProfs.get(i);
         reportFile << i + 1 << ") id: " << currentProf->getId()
             << ", name: " << currentProf->getName()
-            << ", department: " << currentProf->getDepartment() << "\n   feedbacks: ";
+            << ", department: " << currentProf->getDepartment() << "\n   feedback(s): ";
 
         const auto& profFeedbacks = currentProf->getFeedbacks();
         if (profFeedbacks.empty()) {
@@ -306,6 +425,7 @@ void FileManager::generateReport(const collection<Course*>& allCourses, const co
 
     reportFile << "\nAdmin info:\n";
     reportFile << "Total admins: " << allAdmins.getSize() << "\n";
+
     for (int i = 0; i < allAdmins.getSize(); i++) {
         Admin* currentAdmin = allAdmins.get(i);
         reportFile << i + 1 << ") id: " << currentAdmin->getId()

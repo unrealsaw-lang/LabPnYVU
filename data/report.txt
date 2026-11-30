@@ -1,0 +1,42 @@
+                                                                    Language school report:
+
+Course info:
+Total courses: 3
+1) id: 1, language: English, level: A1, capacity: 6/6, schedule: Mon 12:00
+   professor(s): Andrew
+   student(s): Steve, Bob, Alex, Andrew, David, George
+2) id: 2, language: Russian, level: B2, capacity: 1/12, schedule: Mon 10:00
+   professor(s): Andrew
+   student(s): Steve
+3) id: 3, language: English, level: A2, capacity: 0/10, schedule: Tue 10:00
+   professor(s): Andrew
+   student(s): none
+
+Student info:
+Total students: 7
+1) id: 1, name: Steve, student number: 50128
+   mark(s): no marks
+2) id: 2, name: Bob, student number: 44101
+   mark(s): no marks
+3) id: 3, name: Alex, student number: 15223
+   mark(s): no marks
+4) id: 4, name: Andrew, student number: 73077
+   mark(s): no marks
+5) id: 5, name: David, student number: 22401
+   mark(s): no marks
+6) id: 6, name: George, student number: 55940
+   mark(s): no marks
+7) id: 7, name: TEST, student number: TESTID
+   mark(s): no marks
+
+Professor info:
+Total professors: 2
+1) id: 1, name: Andrew, department: Foreign
+   feedback(s): no feedbacks
+2) id: 2, name: Bob, department: Native
+   feedback(s): no feedbacks
+
+Admin info:
+Total admins: 1
+1) id: 101, name: Ann, responsibility: Admissions
+
