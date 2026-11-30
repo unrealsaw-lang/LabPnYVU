@@ -8,7 +8,7 @@
 #include <stdexcept>
 
 static const char* dataDirictory = "data/";
-static const char* journalFile = "data/journal.txt";
+static const char* journalFile = "data/journal.log";
 static const char* reportFile = "data/report.txt";
 static const char* coursesFile= "data/courses.txt";
 static const char* studentsFile = "data/students.txt";
@@ -344,101 +344,101 @@ void FileManager::loadState(collection<Course*>& allCourses, collection<Student*
 }
 
 void FileManager::generateReport(const collection<Course*>& allCourses, const collection<Student*>& allStuds, const collection<Professor*>& allProfs, const collection<Admin*>& allAdmins) {
-    std::ofstream reportFile(reportFile);
-    if (!reportFile.is_open()) throw FileException("Cannot create report file");
+    std::ofstream report(reportFile);
+    if (!report.is_open()) throw FileException("Cannot create report file");
 
-    reportFile << "                                                                    Language school report\n";
+    report << "                                                                    Language school report\n";
 
-    reportFile << "\nCourse info:\n";
-    reportFile << "Total courses: " << allCourses.getSize() << "\n";
+    report << "\nCourse info:\n";
+    report << "Total courses: " << allCourses.getSize() << "\n";
 
     for (int i = 0; i < allCourses.getSize(); i++) {
         Course* currentCourse = allCourses.get(i);
-        reportFile << i + 1 << ") id: " << currentCourse->getId()
+        report << i + 1 << ") id: " << currentCourse->getId()
             << ", language: " << currentCourse->getLanguage()
             << ", level: " << currentCourse->getLevel()
             << ", capacity: " << currentCourse->getStudentCount() << "/" << currentCourse->getMaxCount()
             << ", schedule: " << currentCourse->getSchedule() << "\n   professor(s): ";
 
         const auto& courseProfs = currentCourse->getProfessors();
-        if (courseProfs.getSize() == 0) reportFile << "none";
+        if (courseProfs.getSize() == 0) report << "none";
         else {
             int profIndex = 0;
             for (auto profPtr : courseProfs) {
-                reportFile << profPtr->getName();
+                report << profPtr->getName();
                 profIndex++;
-                if (profIndex < courseProfs.getSize()) reportFile << ", ";
+                if (profIndex < courseProfs.getSize()) report << ", ";
             }
         }
 
-        reportFile << "\n   student(s): ";
+        report << "\n   student(s): ";
         const auto& courseStuds = currentCourse->getStudents();
-        if (courseStuds.getSize() == 0) reportFile << "none";
+        if (courseStuds.getSize() == 0) report << "none";
         else {
             int studIndex = 0;
             for (auto studPtr : courseStuds) {
-                reportFile << studPtr->getName();
+                report << studPtr->getName();
                 studIndex++;
-                if (studIndex < courseStuds.getSize()) reportFile << ", ";
+                if (studIndex < courseStuds.getSize()) report << ", ";
             }
         }
-        reportFile << "\n";
+        report << "\n";
     }
 
-    reportFile << "\nStudent info:\n";
-    reportFile << "Total students: " << allStuds.getSize() << "\n";
+    report << "\nStudent info:\n";
+    report << "Total students: " << allStuds.getSize() << "\n";
 
     for (int i = 0; i < allStuds.getSize(); i++) {
         Student* currentStud = allStuds.get(i);
-        reportFile << i + 1 << ") id: " << currentStud->getId()
+        report << i + 1 << ") id: " << currentStud->getId()
             << ", name: " << currentStud->getName()
             << ", student number: " << currentStud->getStudentId() << "\n   mark(s): ";
 
         const auto& studentMarks = currentStud->getMarks();
-        if (studentMarks.empty()) reportFile << "no marks";
+        if (studentMarks.empty()) report << "no marks";
         else {
             for (size_t j = 0; j < studentMarks.size(); j++) {
-                reportFile << studentMarks[j];
-                if (j + 1 < studentMarks.size()) reportFile << ", ";
+                report << studentMarks[j];
+                if (j + 1 < studentMarks.size()) report << ", ";
             }
         }
-        reportFile << "\n";
+        report << "\n";
     }
 
-    reportFile << "\nProfessor info:\n";
-    reportFile << "Total professors: " << allProfs.getSize() << "\n";
+    report << "\nProfessor info:\n";
+    report << "Total professors: " << allProfs.getSize() << "\n";
 
     for (int i = 0; i < allProfs.getSize(); i++) {
         Professor* currentProf = allProfs.get(i);
-        reportFile << i + 1 << ") id: " << currentProf->getId()
+        report << i + 1 << ") id: " << currentProf->getId()
             << ", name: " << currentProf->getName()
             << ", department: " << currentProf->getDepartment() << "\n   feedback(s): ";
 
         const auto& profFeedbacks = currentProf->getFeedbacks();
         if (profFeedbacks.empty()) {
-            reportFile << "no feedbacks";
+            report << "no feedbacks";
         }
         else {
             for (size_t j = 0; j < profFeedbacks.size(); j++) {
-                reportFile << profFeedbacks[j];
-                if (j + 1 < profFeedbacks.size()) reportFile << ", ";
+                report << profFeedbacks[j];
+                if (j + 1 < profFeedbacks.size()) report << ", ";
             }
         }
-        reportFile << "\n";
+        report << "\n";
     }
 
-    reportFile << "\nAdmin info:\n";
-    reportFile << "Total admins: " << allAdmins.getSize() << "\n";
+    report << "\nAdmin info:\n";
+    report << "Total admins: " << allAdmins.getSize() << "\n";
 
     for (int i = 0; i < allAdmins.getSize(); i++) {
         Admin* currentAdmin = allAdmins.get(i);
-        reportFile << i + 1 << ") id: " << currentAdmin->getId()
+        report << i + 1 << ") id: " << currentAdmin->getId()
             << ", name: " << currentAdmin->getName()
             << ", responsibility: " << currentAdmin->getResponsibility() << "\n";
     }
 
-    reportFile << "\n";
-    reportFile.close();
+    report << "\n";
+    report.close();
 
     writeLog("Report created");
 }
