@@ -15,7 +15,7 @@ Total courses: 3
 Student info:
 Total students: 7
 1) id: 1, name: Steve, student number: 50128
-   mark(s): no marks
+   mark(s): 10
 2) id: 2, name: Bob, student number: 44101
    mark(s): no marks
 3) id: 3, name: Alex, student number: 15223

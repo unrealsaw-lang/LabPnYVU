@@ -4,6 +4,7 @@
 #include "Student.h"
 #include "Admin.h"
 #include "FileManager.h"
+#include "AnalyticsManager.h"
 #include "UniqueIdDuplicationException.h"
 #include "InvalidDataException.h"
 #include "InvalidOperationException.h"
@@ -66,6 +67,175 @@ int promptInt(const std::string& prompt) {
     }
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     return v;
+}
+
+void initTestData(collection<Professor*>& allProfs, collection<Student*>& allStuds, collection<Course*>& allCourses, collection<Admin*>& allAdmins) {
+    auto P1 = std::make_unique<Professor>(1, "Andrew", "Foreign");
+    auto rawP1 = P1.get();
+    allProfs.add(P1.release());
+
+    auto P2 = std::make_unique<Professor>(2, "Bob", "Native");
+    auto rawP2 = P2.get();
+    allProfs.add(P2.release());
+
+    auto P3 = std::make_unique<Professor>(3, "Nastya", "Foreign");
+    auto rawP3 = P3.get();
+    allProfs.add(P3.release());
+
+    auto P4 = std::make_unique<Professor>(4, "Diana", "Native");
+    auto rawP4 = P4.get();
+    allProfs.add(P4.release());
+
+    auto P5 = std::make_unique<Professor>(5, "Edward", "Linguistics");
+    auto rawP5 = P5.get();
+    allProfs.add(P5.release());
+
+    auto P6 = std::make_unique<Professor>(6, "Fiona", "Linguistics");
+    auto rawP6 = P6.get();
+    allProfs.add(P6.release());
+
+    auto C1 = std::make_unique<Course>(1, "English", "A1", rawP1, "Mon 12:00", 6);
+    auto rawC1 = C1.get();
+    allCourses.add(C1.release());
+
+    auto C2 = std::make_unique<Course>(2, "English", "A1", rawP3, "Mon 12:00", 8);
+    auto rawC2 = C2.get();
+    allCourses.add(C2.release());
+
+    auto C3 = std::make_unique<Course>(3, "English", "B2", rawP1, "Tue 10:00", 10);
+    auto rawC3 = C3.get();
+    allCourses.add(C3.release());
+
+    auto C4 = std::make_unique<Course>(4, "English", "B2", rawP3, "Tue 10:00", 10);
+    auto rawC4 = C4.get();
+    allCourses.add(C4.release());
+
+    auto C5 = std::make_unique<Course>(5, "Russian", "B2", rawP2, "Mon 10:00", 12);
+    auto rawC5 = C5.get();
+    allCourses.add(C5.release());
+
+    auto C6 = std::make_unique<Course>(6, "Russian", "A1", rawP4, "Wed 14:00", 10);
+    auto rawC6 = C6.get();
+    allCourses.add(C6.release());
+
+    auto C7 = std::make_unique<Course>(7, "German", "A1", rawP5, "Wed 14:00", 8);
+    auto rawC7 = C7.get();
+    allCourses.add(C7.release());
+
+    auto C8 = std::make_unique<Course>(8, "German", "B2", rawP6, "Thu 16:00", 8);
+    auto rawC8 = C8.get();
+    allCourses.add(C8.release());
+
+    auto S1 = std::make_unique<Student>(1, "Steve", "50128");
+    auto rawS1 = S1.get();
+    allStuds.add(S1.release());
+
+    auto S2 = std::make_unique<Student>(2, "Bob", "44101");
+    auto rawS2 = S2.get();
+    allStuds.add(S2.release());
+
+    auto S3 = std::make_unique<Student>(3, "Alex", "15223");
+    auto rawS3 = S3.get();
+    allStuds.add(S3.release());
+
+    auto S4 = std::make_unique<Student>(4, "Andrew", "73077");
+    auto rawS4 = S4.get();
+    allStuds.add(S4.release());
+
+    auto S5 = std::make_unique<Student>(5, "David", "22401");
+    auto rawS5 = S5.get();
+    allStuds.add(S5.release());
+
+    auto S6 = std::make_unique<Student>(6, "George", "55940");
+    auto rawS6 = S6.get();
+    allStuds.add(S6.release());
+
+    auto S7 = std::make_unique<Student>(7, "Helen", "61002");
+    auto rawS7 = S7.get();
+    allStuds.add(S7.release());
+
+    auto S8 = std::make_unique<Student>(8, "Ivan", "77319");
+    auto rawS8 = S8.get();
+    allStuds.add(S8.release());
+
+    auto S9 = std::make_unique<Student>(9, "Kate", "88412");
+    allStuds.add(S9.release());
+
+    auto S10 = std::make_unique<Student>(10, "Liam", "99504");
+    allStuds.add(S10.release());
+
+    auto A1 = std::make_unique<Admin>(101, "Ann", "Admissions");
+    auto rawA1 = A1.get();
+    allAdmins.add(A1.release());
+
+    auto A2 = std::make_unique<Admin>(102, "Beth", "Admissions");
+    auto rawA2 = A2.get();
+    allAdmins.add(A2.release());
+
+    auto A3 = std::make_unique<Admin>(103, "Carl", "Scheduling");
+    auto rawA3 = A3.get();
+    allAdmins.add(A3.release());
+
+    auto A4 = std::make_unique<Admin>(104, "Dana", "Scheduling");
+    auto rawA4 = A4.get();
+    allAdmins.add(A4.release());
+
+    *rawC1 += rawS1;
+    *rawC1 += rawS2;
+    *rawC1 += rawS3;
+    *rawC1 += rawS4;
+    *rawC1 += rawS5;
+    *rawC1 += rawS6;
+
+    *rawC2 += rawS1;
+    *rawC2 += rawS7;
+
+    *rawC3 += rawS2;
+    *rawC3 += rawS3;
+
+    *rawC5 += rawS1;
+    *rawC5 += rawS8;
+
+    *rawC7 += rawS4;
+    *rawC7 += rawS5;
+
+    *rawA1 += rawC1;
+    *rawA1 += rawC2;
+
+    *rawA2 += rawC3;
+    *rawA2 += rawC4;
+
+    *rawA3 += rawC5;
+
+    *rawA4 += rawC6;
+
+    rawS1->addMark(9);
+    rawS1->addMark(10);
+
+    rawS2->addMark(8);
+    rawS2->addMark(9);
+
+    rawS3->addMark(7);
+    rawS3->addMark(8);
+
+    rawS4->addMark(6);
+    rawS4->addMark(7);
+
+    rawS5->addMark(9);
+    rawS6->addMark(10);
+    rawS7->addMark(8);
+    rawS8->addMark(6);
+
+    rawP1->rate(5);
+    rawP1->rate(5);
+
+    rawP2->rate(4);
+    rawP2->rate(5);
+
+    rawP3->rate(5);
+    rawP4->rate(4);
+    rawP5->rate(3);
+    rawP5->rate(4);
 }
 
 static Course* findCourse(const collection<Course*>& allCourses) {
@@ -199,7 +369,7 @@ static Admin* findAdmin(const collection<Admin*>& allAdmins) {
 
 void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, collection<Professor*>& allProfs, collection<Admin*>& allAdmins) {
     while (true) {
-        std::cout << "\n1. Find object in collection\n2. Get object from collection\n3. Add object to collection\n4. Remove object from collection\n5. Get collection size\n6. Clear collection\n7. Print\n8. Enroll menu\n9. Grade/Rating menu\n10. File menu\n0. Back\n";
+        std::cout << "\n1. Find object in collection\n2. Get object from collection\n3. Add object to collection\n4. Remove object from collection\n5. Get collection size\n6. Clear collection\n7. Print\n8. Enroll menu\n9. Grade/Rating menu\n10. File menu\n11. Analytics menu\n0. Back\n";
         int c = promptInt("Your choice: ");
         if (c == 0) return;
 
@@ -371,6 +541,7 @@ void mainMenu(collection<Course*>& allCourses, collection<Student*>& allStuds, c
         else if (c == 8) enrollMenu(allCourses, allStuds, allProfs, allAdmins);
         else if (c == 9) evaluationMenu(allCourses, allStuds, allProfs, allAdmins);
         else if (c == 10) fileMenu(allCourses, allStuds, allProfs, allAdmins);
+        else if (c == 11) analyticsMenu(allCourses, allStuds, allProfs, allAdmins);
         else std::cout << "Invalid\n";
     }
 }
@@ -542,5 +713,244 @@ void fileMenu(const collection<Course*>& allCourses, const collection<Student*>&
         }
         catch (const FileException& E) { std::cout << "\n" << E.what() << "\n"; FileManager::writeLog(E.what()); }
         catch (const LanguageSchoolException& E) { std::cout << "\n[Error] " << E.what() << "\n"; FileManager::writeLog(E.what()); }
+    }
+}
+
+void analyticsMenu(const collection<Course*>& allCourses, const collection<Student*>& allStuds, const collection<Professor*>& allProfs, const collection<Admin*>& allAdmins) {
+    AnalyticsManager analytics;
+    while (true) {
+        std::cout << "\n1. Search by criteria\n2. Sort collections\n3. Count by criteria\n4. Group objects\n5. Statistics report\n0. Back\n";
+        int c = promptInt("Your choice: ");
+        if (c == 0) return;
+
+        try {
+            if (c == 1) {
+                std::cout << "\n1. Courses\n2. Students\n3. Professors\n4. Admins\n0. Back\n";
+                int subC = promptInt("Your choice: ");
+                if (subC == 1) {
+                    std::cout << "\n1. By language\n2. By language and level\n3. By min student count\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        std::string lang = promptName("Enter language: ");
+                        if (lang.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid language");
+                        auto res = analytics.findByProperties(allCourses, [&](Course* C) { return C->getLanguage() == lang; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Course* C : res) C->printInfo();
+                    }
+                    else if (f == 2) {
+                        std::string lang = promptName("Enter language: ");
+                        if (lang.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid language");
+                        std::string lvl = promptName("Enter level: ");
+                        auto res = analytics.findByProperties(allCourses, [&](Course* C) { return C->getLanguage() == lang && C->getLevel() == lvl; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Course* C : res) C->printInfo();
+                    }
+                    else if (f == 3) {
+                        int minStuds = promptInt("Enter min student count: ");
+                        auto res = analytics.findByProperties(allCourses, [&](Course* C) { return C->getStudentCount() >= minStuds; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Course* C : res) C->printInfo();
+                    }
+                }
+                else if (subC == 2) {
+                    std::cout << "\n1. By name\n2. By course count\n3. By min average mark\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        std::string name = promptName("Enter name: ");
+                        if (name.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid name");
+                        auto res = analytics.findByProperties(allStuds, [&](Student* S) { return S->getName() == name; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Student* S : res) S->printInfo();
+                    }
+                    else if (f == 2) {
+                        int cnt = promptInt("Enter course count: ");
+                        auto res = analytics.findByProperties(allStuds, [&](Student* S) { return S->getCount() == cnt; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Student* S : res) S->printInfo();
+                    }
+                    else if (f == 3) {
+                        int minAvg = promptInt("Enter min average mark: ");
+                        auto res = analytics.findByProperties(allStuds, [&](Student* S) { return S->getMarksSize() > 0 && S->calculateAverageMark() >= minAvg; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Student* S : res) S->printInfo();
+                    }
+                }
+                else if (subC == 3) {
+                    std::cout << "\n1. By department\n2. By course count\n3. By min average rating\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        std::string dep = promptName("Enter department: ");
+                        if (dep.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid department");
+                        auto res = analytics.findByProperties(allProfs, [&](Professor* P) { return P->getDepartment() == dep; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Professor* P : res) P->printInfo();
+                    }
+                    else if (f == 2) {
+                        int cnt = promptInt("Enter course count: ");
+                        auto res = analytics.findByProperties(allProfs, [&](Professor* P) { return P->getCount() == cnt; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Professor* P : res) P->printInfo();
+                    }
+                    else if (f == 3) {
+                        int minRating = promptInt("Enter min average rating: ");
+                        auto res = analytics.findByProperties(allProfs, [&](Professor* P) { return P->getFeedbacksSize() > 0 && P->calculateAverageRating() >= minRating; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Professor* P : res) P->printInfo();
+                    }
+                }
+                else if (subC == 4) {
+                    std::cout << "\n1. By responsibility\n2. By course count\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        std::string resp = promptName("Enter responsibility: ");
+                        if (resp.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid responsibility");
+                        auto res = analytics.findByProperties(allAdmins, [&](Admin* A) { return A->getResponsibility() == resp; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Admin* A : res) A->printInfo();
+                    }
+                    else if (f == 2) {
+                        int cnt = promptInt("Enter course count: ");
+                        auto res = analytics.findByProperties(allAdmins, [&](Admin* A) { return A->getCount() == cnt; });
+                        if (res.empty()) std::cout << "\nNothing found\n";
+                        for (Admin* A : res) A->printInfo();
+                    }
+                }
+            }
+            else if (c == 2) {
+                std::cout << "\n1. Courses by student count\n2. Students by average mark\n3. Professors by average rating\n4. Admins by workload\n0. Back\n";
+                int subC = promptInt("Your choice: ");
+                if (subC == 1) {
+                    auto sorted = analytics.sortByProperties(allCourses, [](Course* C1, Course* C2) { return C1->getStudentCount() > C2->getStudentCount(); });
+                    for (Course* C : sorted) C->printInfo();
+                }
+                else if (subC == 2) {
+                    auto sorted = analytics.sortByProperties(allStuds, [](Student* S1, Student* S2) {
+                        double avg1 = (S1->getMarksSize() > 0) ? S1->calculateAverageMark() : -1.0;
+                        double avg2 = (S2->getMarksSize() > 0) ? S2->calculateAverageMark() : -1.0;
+                        return avg1 > avg2;
+                        });
+                    for (Student* S : sorted) S->printInfo();
+                }
+                else if (subC == 3) {
+                    auto sorted = analytics.sortByProperties(allProfs, [](Professor* P1, Professor* P2) {
+                        double avg1 = (P1->getFeedbacksSize() > 0) ? P1->calculateAverageRating() : -1.0;
+                        double avg2 = (P2->getFeedbacksSize() > 0) ? P2->calculateAverageRating() : -1.0;
+                        return avg1 > avg2;
+                        });
+                    for (Professor* P : sorted) P->printInfo();
+                }
+                else if (subC == 4) {
+                    auto sorted = analytics.sortByProperties(allAdmins, [](Admin* A1, Admin* A2) { return A1->calculateWorkload() > A2->calculateWorkload(); });
+                    for (Admin* A : sorted) A->printInfo();
+                }
+            }
+            else if (c == 3) {
+                std::cout << "\n1. Courses\n2. Students\n3. Professors\n4. Admins\n0. Back\n";
+                int subC = promptInt("Your choice: ");
+                if (subC == 1) {
+                    std::cout << "\n1. By language\n2. By level\n3. By student count\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        std::string lang = promptName("Enter language: ");
+                        if (lang.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid language");
+                        std::cout << "\nCount: " << analytics.countByField(allCourses, &Course::getLanguage, lang) << "\n";
+                    }
+                    else if (f == 2) {
+                        std::string lvl = promptName("Enter level: ");
+                        std::cout << "\nCount: " << analytics.countByField(allCourses, &Course::getLevel, lvl) << "\n";
+                    }
+                    else if (f == 3) {
+                        int cnt = promptInt("Enter student count: ");
+                        std::cout << "\nCount: " << analytics.countByField(allCourses, &Course::getStudentCount, cnt) << "\n";
+                    }
+                }
+                else if (subC == 2) {
+                    std::cout << "\n1. By course count\n2. By marks count\n3. By min average mark\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        int cnt = promptInt("Enter course count: ");
+                        std::cout << "\nCount: " << analytics.countByField(allStuds, &Student::getCount, cnt) << "\n";
+                    }
+                    else if (f == 2) {
+                        int cnt = promptInt("Enter marks count: ");
+                        std::cout << "\nCount: " << analytics.countByField(allStuds, &Student::getMarksSize, cnt) << "\n";
+                    }
+                    else if (f == 3) {
+                        int minAvg = promptInt("Enter min average mark: ");
+                        int cnt = analytics.countByProperty(allStuds, [&](Student* S) { return S->getMarksSize() > 0 && S->calculateAverageMark() >= minAvg; });
+                        std::cout << "\nCount: " << cnt << "\n";
+                    }
+                }
+                else if (subC == 3) {
+                    std::cout << "\n1. By department\n2. By course count\n3. By feedbacks count\n4. By min average rating\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        std::string dep = promptName("Enter department: ");
+                        if (dep.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid department");
+                        std::cout << "\nCount: " << analytics.countByField(allProfs, &Professor::getDepartment, dep) << "\n";
+                    }
+                    else if (f == 2) {
+                        int cnt = promptInt("Enter course count: ");
+                        std::cout << "\nCount: " << analytics.countByField(allProfs, &Professor::getCount, cnt) << "\n";
+                    }
+                    else if (f == 3) {
+                        int cnt = promptInt("Enter feedbacks count: ");
+                        std::cout << "\nCount: " << analytics.countByField(allProfs, &Professor::getFeedbacksSize, cnt) << "\n";
+                    }
+                    else if (f == 4) {
+                        int minRating = promptInt("Enter min average rating: ");
+                        int cnt = analytics.countByProperty(allProfs, [&](Professor* P) { return P->getFeedbacksSize() > 0 && P->calculateAverageRating() >= minRating; });
+                        std::cout << "\nCount: " << cnt << "\n";
+                    }
+                }
+                else if (subC == 4) {
+                    std::cout << "\n1. By responsibility\n2. By course count\n0. Back\n";
+                    int f = promptInt("Your choice: ");
+                    if (f == 1) {
+                        std::string resp = promptName("Enter responsibility: ");
+                        if (resp.find_first_of("0123456789") != std::string::npos) throw InvalidDataException("Invalid responsibility");
+                        std::cout << "\nCount: " << analytics.countByField(allAdmins, &Admin::getResponsibility, resp) << "\n";
+                    }
+                    else if (f == 2) {
+                        int cnt = promptInt("Enter course count: ");
+                        std::cout << "\nCount: " << analytics.countByField(allAdmins, &Admin::getCount, cnt) << "\n";
+                    }
+                }
+                }
+            else if (c == 4) {
+                    std::cout << "\n1. Courses by language\n2. Students by course presence\n3. Professors by department\n4. Admins by workload\n0. Back\n";
+                    int subC = promptInt("Your choice: ");
+                    if (subC == 1) analytics.printGroupedCoursesByLanguage(allCourses);
+                    else if (subC == 2) analytics.printGroupedStudentsByCoursePresence(allStuds);
+                    else if (subC == 3) analytics.printGroupedProfessorsByDepartment(allProfs);
+                    else if (subC == 4) analytics.printGroupedAdminsByWorkload(allAdmins);
+                    }
+            else if (c == 5) {
+                        std::cout << "\n1. Course statistics\n2. Student statistics\n3. Professor statistics\n4. Admin statistics\n5. Full report\n0. Back\n";
+                        int subC = promptInt("Your choice: ");
+                        if (subC == 1) analytics.printCourseStats(allCourses);
+                        else if (subC == 2) analytics.printStudentStats(allStuds);
+                        else if (subC == 3) analytics.printProfessorStats(allProfs);
+                        else if (subC == 4) analytics.printAdminStats(allAdmins);
+                        else if (subC == 5) {
+                            analytics.printCourseStats(allCourses);
+                            std::cout << "\n";
+                            analytics.printStudentStats(allStuds);
+                            std::cout << "\n";
+                            analytics.printProfessorStats(allProfs);
+                            std::cout << "\n";
+                            analytics.printAdminStats(allAdmins);
+                        }
+                        }
+            else std::cout << "Invalid choice!\n";
+            }
+        catch (const InvalidDataException& E) {
+        std::cout << "\n[Invalid input] " << E.what() << "\n";
+        FileManager::writeLog(E.what());
+        }
+        catch (const LanguageSchoolException& E) {
+        std::cout << "\n[Analytics error] " << E.what() << "\n";
+        FileManager::writeLog(E.what());
+        }
     }
 }
