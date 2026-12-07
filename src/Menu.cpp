@@ -4,7 +4,7 @@
 #include "Student.h"
 #include "Admin.h"
 #include "FileManager.h"
-#include "AnalyticsManager.h"
+#include "Analytics.h"
 #include "UniqueIdDuplicationException.h"
 #include "InvalidDataException.h"
 #include "InvalidOperationException.h"
@@ -717,7 +717,7 @@ void fileMenu(const collection<Course*>& allCourses, const collection<Student*>&
 }
 
 void analyticsMenu(const collection<Course*>& allCourses, const collection<Student*>& allStuds, const collection<Professor*>& allProfs, const collection<Admin*>& allAdmins) {
-    AnalyticsManager analytics;
+    Analytics analytics;
     while (true) {
         std::cout << "\n1. Search by criteria\n2. Sort collections\n3. Count by criteria\n4. Group objects\n5. Statistics report\n0. Back\n";
         int c = promptInt("Your choice: ");

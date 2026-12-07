@@ -9,7 +9,7 @@
 #include "Professor.h"
 #include "Admin.h"
 
-class AnalyticsManager {
+class Analytics {
 
 public:
 	template<typename Obj, typename Lambda> std::vector<Obj*> findByProperties(const collection<Obj*>& C, Lambda property) const {
